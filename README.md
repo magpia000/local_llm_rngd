@@ -142,11 +142,41 @@ TAVILY_API_KEY=발급받은_Tavily_API_키
 
 | 파일 | 내용 |
 |---|---|
-| `01_rag_basic.ipynb` | PDF 읽기, 청크 나누기, 임베딩, 벡터 저장, 검색, 답변 생성, 검색 품질 평가, Rerank |
+| `01_rag_offline.ipynb` | 오프라인 작업(인덱싱): PDF 읽기, 청크 나누기, 임베딩, 벡터 저장 |
+| `02_rag_online.ipynb` | 온라인 작업: 벡터 저장소 불러오기, 검색, 답변 생성, 검색 품질 평가, Rerank |
 
 - `data/` 폴더의 PDF 2개(CES 2027 전망, 과학기술·ICT 정책 동향)를 사용합니다.
 - 임베딩은 `furiosa-ai/Qwen3-Embedding-8B`, 재정렬은 `furiosa-ai/Qwen3-Reranker-8B`를 사용합니다.
-- `chroma_db/` 폴더는 노트북을 실행하면 만들어지는 벡터 저장소입니다.
+- `01_rag_offline.ipynb`를 먼저 실행해야 합니다. 이 노트북이 만든 벡터 저장소(`chroma_db/`)를 `02_rag_online.ipynb`가 불러와 사용합니다.
+
+#### `rag_app/` - RAG 백엔드 API (FastAPI)
+
+`02_rag_online.ipynb`의 온라인 작업(검색, 답변 생성, Rerank, 평가)을 모듈로 나눠 API로 만든 것입니다. `01_rag_offline.ipynb`로 벡터 저장소를 먼저 만들어야 합니다.
+
+| 파일 | 내용 |
+|---|---|
+| `config.py` | `.env`와 모델 이름, 벡터 저장소 경로 등 설정 |
+| `models.py` | LLM, 임베딩, 벡터 저장소 연결 |
+| `retrieval.py` | 벡터 검색, 문서 필터, Rerank |
+| `generation.py` | 프롬프트와 답변 생성 (일반, 스트리밍) |
+| `schemas.py` | API 요청/응답 형식 |
+| `main.py` | FastAPI 앱 |
+| `evaluate.py` | 검색 품질 평가 (Hit@1, Hit@k) |
+
+```bash
+cd 2.rag_basic
+uv run uvicorn rag_app.main:app --reload   # http://127.0.0.1:8000/docs 에서 API 시험
+uv run python -m rag_app.evaluate --rerank  # 검색 품질 평가
+```
+
+| API | 설명 |
+|---|---|
+| `GET /health` | 상태, 저장된 청크 수, 모델 이름 |
+| `GET /sources` | 저장된 문서 목록 |
+| `POST /search` | 검색만 수행 (`question`, `k`, `use_rerank`, `source`) |
+| `POST /ask` | 검색 + 답변 생성, 근거 청크 포함 |
+| `POST /ask/stream` | 답변을 토큰 단위로 스트리밍 (NDJSON) |
+| `POST /ask/no-rag` | 비교용: 검색 없이 LLM에게만 질문 |
 
 ### 3.langgraph_basic - LangGraph 기초
 

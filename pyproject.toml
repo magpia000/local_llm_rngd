@@ -3,8 +3,10 @@ name = "local-llm-rngd"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi[standard]>=0.168.4",
     "grandalf>=0.8",
     "ipykernel>=7.4.0",
+    "jinja2>=3.1.6",
     "langchain>=1.7.1",
     "langchain-chroma>=1.2.0",
     "langchain-openai>=1.8.11",
@@ -13,4 +15,6 @@ dependencies = [
     "langgraph>=1.3.5",
     "pymupdf>=2.3",
     "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.37",
+    "uvicorn[standard]>=0.58.0",
 ]
